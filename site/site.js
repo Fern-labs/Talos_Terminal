@@ -326,3 +326,13 @@
   portrait.addEventListener("change", syncMenu);
   syncMenu();
 })();
+
+/* Press-and-hold on a phone: don't open the browser's copy/save/link menu over buttons and menu tiles
+   (it highlights the screen and can leave the button stuck mid-press). Text on pages can still be selected. */
+(function () {
+  let touch = false;
+  addEventListener("pointerdown", e => { touch = e.pointerType === "touch" || e.pointerType === "pen"; }, { capture: true, passive: true });
+  addEventListener("contextmenu", e => {
+    if (touch && e.target instanceof Element && e.target.closest("button, .tt-m, .tt-title, .ef-root, [data-action], [data-st], [data-gs]")) e.preventDefault();
+  }, { capture: true });
+})();

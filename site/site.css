@@ -1229,3 +1229,71 @@ body.tt-open .tt-m { visibility: hidden; }
   .fg__cols { grid-template-columns: 1fr; }
   .fg__head { padding: 14px; } .fg__num { font-size: 40px; } .fg__head h2 { font-size: 24px; }
 }
+
+/* ---------- Phones/tablets: Pull planner + Headhunting sim keep their banner list as a side rail ---------- */
+@media (max-width: 1000px) {
+  .tt__wrap:has(> .tt__view[data-view="planner"].on), .tt__wrap:has(> .tt__view[data-view="gacha"].on) { padding-left: 10px; padding-right: 10px; padding-bottom: 24px; }
+  .pl, .gs { grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
+  .pl__side, .gs__side { position: sticky; top: var(--fg-top, 8px); max-height: calc(100dvh - 65px - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; }
+  .pl__side .pl__h small, .pl__side .pl__item small, .gs__side .gs__b small { display: none; }
+  .pl__q { min-height: 34px; font-size: 14px; padding: 0 8px; }
+  .pl__item { flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 6px 6px 8px; }
+  .pl__item b, .gs__b b { font-size: 15px; overflow-wrap: anywhere; }
+  .pl__item button { width: 100%; height: 30px; font-size: 18px; }
+  .gs__b { padding: 7px 6px 7px 8px; }
+  .gs__live { float: none; display: inline-block; margin-bottom: 3px; }
+  .pl__main, .gs__main { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .pl, .gs { grid-template-columns: 108px minmax(0, 1fr); gap: 8px; }
+  .pl__side, .gs__side { padding: 6px; }
+  .pl__h, .gs__g { font-size: 11px; letter-spacing: .04em; }
+  .pl__item b, .gs__b b { font-size: 14px; line-height: 1.1; }
+  .pl__calc { grid-template-columns: minmax(0, 1fr); } .pl__res label { font-size: 13px; }
+  .gs__bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gs__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gs__stats p, .gs__bar p { padding: 8px 8px; } .gs__stats span, .gs__bar span { font-size: 10.5px; letter-spacing: .02em; }
+  .gs__stats b, .gs__bar b { font-size: 19px; }
+  .gs__b b, .pl__item b { overflow-wrap: normal; word-break: normal; hyphens: manual; font-size: 13.5px; }
+  .gs__last { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gs__hero { padding: 20px 14px 16px; min-height: 130px; }
+}
+
+/* ---------- Light page, unless the phone/browser forces dark ---------- */
+body.tt-open { background: #e9e9e6; }
+
+/* ---------- Press-and-hold on phones: no text selection, highlight or copy/save menu on buttons ---------- */
+.tt button, .tt [data-st], .tt [data-gs], .tt-m button, .tt-m a, .tt-m svg, .tt-title, .ef-root button {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.tt-m { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* ---------- Phones/tablets: Factory guide keeps its stage list as a side rail ---------- */
+@media (max-width: 900px) {
+  .tt__wrap:has(> .tt__view[data-view="factory"].on) { padding-left: 10px; padding-right: 10px; padding-bottom: 24px; }
+  .fg { grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
+  .fg__nav { position: sticky; top: 8px; max-height: calc(100dvh - 65px - 24px); overflow-y: auto; overscroll-behavior: contain; grid-template-columns: 1fr; gap: 4px; }
+  .fg__nav button { grid-template-columns: 1fr; align-content: start; padding: 8px 8px 10px; }
+  .fg__nav button span { grid-row: auto; font-size: 15px; }
+  .fg__nav button b { font-size: 15px; }
+  .fg__nav button small { display: none; }
+  .fg__box { padding: 12px; }
+  .fg__head { gap: 10px; }
+}
+@media (max-width: 600px) {
+  .fg { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
+  .fg__nav button { padding: 7px 6px 9px 7px; border-left-width: 3px; }
+  .fg__nav button span { font-size: 13px; } .fg__nav button b { font-size: 13.5px; line-height: 1.1; }
+  .fg__head { flex-direction: column; padding: 12px; } .fg__num { font-size: 30px; } .fg__head h2 { font-size: 21px; }
+  .fg__box { padding: 10px; } .fg__list { padding-left: 16px; font-size: 14px; }
+  .fg__gates label { padding: 8px; gap: 8px; } .fg__gates b { font-size: 15px; } .fg__gates small { font-size: 13px; }
+  .fg__find { padding: 10px; } .fg__find #fgHint { min-width: 0; flex-basis: 100%; }
+}
+
+/* ---------- Phones/tablets: Free Op art on the left (zoomed to the character), details on the right ---------- */
+@media (max-width: 900px) {
+  .fo { grid-template-columns: 40% minmax(0, 1fr); grid-template-rows: none; }
+  .fo__art { position: sticky; top: 0; height: calc(100dvh - 65px); }
+  .fo__info { padding: 14px 12px 28px; }
+  .fo__info h2, .fo__name { font-size: 30px; }
+}
+@media (max-width: 900px) { .fo__img { inset: 0; background-size: cover; background-position: 50% 45%; } }
