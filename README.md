@@ -64,6 +64,11 @@ Unofficial fan site, not affiliated with GRYPHLINE or Hypergryph. The home menu 
 **Adding art:** pictures only show if they're in `art/manifest.js`. The workflow rebuilds it on every deploy; to see new
 art locally, run `python3 tools/art-manifest.py`.
 
+## Turning Free Op on and off
+
+There isn't always a free operator. In `site/config.js`, set `freeOp: true` to show the FREE OP tile and page (the
+operator's details are in `site/free.js`), or `freeOp: false` to hide the tile and the page completely.
+
 ## Factory guide videos
 
 The FACTORY tile opens a stage-by-stage AIC guide (`site/factory.js`). To add videos, fill the `VIDEOS` object at the top of that file, one list per stage (`start`, `early`, `mid`, `late`, `prep`, `wuling`, `endgame`):

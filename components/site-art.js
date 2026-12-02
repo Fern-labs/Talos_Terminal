@@ -63,6 +63,7 @@
     "card-headhunt-sheen": at("bannerSheen", 234, 69, 62),
     "card-community": at("community", ...CARD),
     "tile-tier": at("tier", ...TILE),
+    "tile-tierlist": at("tier", ...TILE),
     "tile-updates": at("updates", ...TILE),
     "tile-starter": at("starter", ...TILE),
     "tile-factory": at("factory", ...TILE),

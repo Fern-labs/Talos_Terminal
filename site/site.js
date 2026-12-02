@@ -75,6 +75,8 @@
     ["1.7", "Meeting You in the World o'Shrooms", "2026-11-25", "Kay, free Mimino, and the Old Dam in Wuling."],
     ["2.0", "Gypsosia chapter", "2027", "Rhodes Island arrives: four new maps including the landship, ten new companions and new modes. Date not announced. 1st Anniversary festival Jan 9–10, 2027."]];
 
+  window.TT.versions = VERSIONS;
+
   /* ---------- helpers ---------- */
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const D = s => new Date(s + "T00:00:00");
@@ -98,6 +100,7 @@
   <section class="tt__view" data-view="banners"><div id="ttHH"></div></section>
   <section class="tt__view" data-view="teams"><div id="ttTM"></div></section>
   <section class="tt__view" data-view="events"><div id="ttEC"></div></section>
+  <section class="tt__view" data-view="tierlist"><div id="ttTier"></div></section>
   <section class="tt__view" data-view="factory"><div id="ttFactory"></div></section>
   <section class="tt__view" data-view="free"><div id="ttFree"></div></section>
   <section class="tt__view" data-view="planner"><div id="ttPlan"></div></section>
@@ -165,9 +168,11 @@
   /* ---------- routing ---------- */
   // menu action -> [page, optional anchor]
   const ROUTE = { operators: ["operators"], events: ["events"], banners: ["banners"], community: ["community"], updates: ["updates"],
-    teams: ["teams"], factory: ["factory"], lore: ["lore"], planner: ["planner"], gacha: ["gacha"], contact: ["contact"], siteupdates: ["siteupdates"],
+    teams: ["teams"], tierlist: ["tierlist"], factory: ["factory"], lore: ["lore"], planner: ["planner"], gacha: ["gacha"], contact: ["contact"], siteupdates: ["siteupdates"],
     gift: ["free"], next: ["updates"], streams: ["streams"], profile: ["profile"], credits: ["credits"], source: ["credits"], news: ["events"], "topup-b": ["events"], stamina: ["events"] };
-  const VALID = new Set(PAGES.map(p => p[0]).concat("teams", "factory", "lore", "free", "planner", "gacha", "contact", "siteupdates"));
+  const FREE_ON = (window.TT_CONFIG || {}).freeOp !== false;   // site/config.js
+  const VALID = new Set(PAGES.map(p => p[0]).concat("teams", "tierlist", "factory", "lore", "planner", "gacha", "contact", "siteupdates", FREE_ON ? "free" : []));
+  if (!FREE_ON) delete ROUTE.gift;
 
   function show(page, anchor) {
     if (!VALID.has(page)) { panel.classList.remove("on"); return; }
@@ -240,9 +245,10 @@
   /* ---------- portrait phone home (shown by CSS on narrow portrait screens) ---------- */
   const M_CARDS = [["operators", "Operators", "art-card-operators", "203 36 70 70"], ["events", "Events", "art-card-events", "203 36 70 70"],
     ["banners", "Banners", "art-card-headhunt", "195 30 78 78", true], ["community", "Community", "art-card-community", "203 36 70 70"]];
-  const M_TILES = [["updates", "Updates"], ["factory", "Factory"], ["teams", "Teams"], ["lore", "Lore"], ["planner", "Pull planner"],
+  const M_TILES = [["tierlist", "Tier list"], ["factory", "Factory"], ["teams", "Teams"], ["lore", "Lore"], ["planner", "Pull planner"],
     ["gift", "Free op"], ["gacha", "Gacha sim"], ["streams", "Streams"], ["credits", "Credits"], ["source", "Source"],
     ["contact", "Contact"], ["siteupdates", "Site updates"]];
+  if ((window.TT_CONFIG || {}).freeOp === false) M_TILES.splice(M_TILES.findIndex(t => t[0] === "gift"), 1);
   const M_NEWS = [["VER 1.7 · World o'Shrooms is live", "#4f5a3d", "#1a2016"], ["Kay banner · ends Dec 23", "#5c5420", "#1d1a0b"],
     ["Free Mimino · from Dec 16", "#3d4f63", "#161c24"], ["1st Anniversary · Jan 9–10, 2027", "#7e3d49", "#23191f"],
     ["Ver 2.0 · Rhodes Island returns", "#5a4a2f", "#221c12"]];

@@ -7,6 +7,11 @@
   const host = document.getElementById("ttFree");
   if (!host) return;
 
+  /* On/off: site/config.js (TT_CONFIG.freeOp). When off, the tile and this page are hidden completely.
+     Update FREE (and drop new art in art/free/) when the next free operator is announced. */
+  const ENABLED = (window.TT_CONFIG || {}).freeOp !== false;
+  if (!ENABLED) return;
+
   const FREE = {
     n: "Mimino", real: "Magdaline Kryukova", r: 5, e: "Physical", c: "Supporter", w: "Handcannon",
     faction: "United Workers' Syndicates of Talos II", tags: ["Protect", "Vulnerable", "Amp"], attr: "Strength",
@@ -24,7 +29,22 @@
   }
   const fmt = d => new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
+  function renderOff() {
+    host.innerHTML = `<div class="fo-off">
+  <p class="tt__kicker">// FREE OPERATOR</p>
+  <h1>No free operator right now</h1>
+  <p class="tt__lede">When the game gives away an operator (a login event, a story reward or a welfare banner) they'll be showcased here with how to get them and a countdown.</p>
+  <p class="fo-off__last">Last one: <b>${esc(FREE.n)}</b>, ${esc(FREE.event)} (${esc(fmt(FREE.s))} – ${esc(fmt(FREE.e2))}).</p>
+  <div class="fo-off__btns"><button class="fo__btn" data-fo-go="events">Event Center <i>›</i></button><button class="fo__btn fo__btn--alt" data-fo-go="operators">${esc(FREE.n)}'s build <i>›</i></button></div>
+</div>`;
+  }
+  function setDots() {
+    document.querySelectorAll('[data-action="gift"] .ef-dot').forEach(d => { d.hidden = !ENABLED; d.style.display = ENABLED ? "" : "none"; });
+  }
+
   function render() {
+    setDots();
+    if (!ENABLED) { renderOff(); return; }
     const { start, end } = times(), now = Date.now();
     const st = now < start ? "soon" : now < end ? "live" : "done";
     const cdSpan = window.TT.cdSpan;

@@ -205,9 +205,18 @@
     badge.setAttribute("aria-label", "Your profile");
     badge.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); badge.click(); } });
   }
+  /* Show the whole name on the badge: shrink the text to fit its box instead of cutting it off with "…". */
+  function fitName() {
+    const el = $(".ef-badge__name"); if (!el) return;
+    el.style.fontSize = "";
+    const full = parseFloat(getComputedStyle(el).fontSize) || 24, room = el.clientWidth, need = el.scrollWidth;
+    if (room && need > room) el.style.fontSize = Math.max(12, Math.floor(full * room / need * 10) / 10) + "px";
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitName());
   function updateBadge() {
     const set = (sel, t) => { const el = $(sel); if (el) el.textContent = t; };
     set(".ef-badge__name", prof.name.toUpperCase());
+    fitName();
     set(".ef-badge__sub", `[ #${prof.tag} ]`);
     set(".ef-badge__lv", String(prof.authority));
     set(".ef-badge__uid", prof.uid ? `UID:${prof.uid}` : "EDIT PROFILE ›");

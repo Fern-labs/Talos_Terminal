@@ -238,7 +238,7 @@ body:not(.ef-out) .ef-rtile:is(:hover, :focus-visible, [data-ef-press]) .ef-rtil
 
   /** art = icon in site-art.js; id = the action the tile reports (site/site.js routes it to a wiki section). */
   const TILES = [
-    { id: "updates", label: "UPDATES", art: "art-tile-updates",
+    { id: "tierlist", label: "TIER LIST", art: "art-tile-tierlist",
       text: { size: 19, anchor: "middle", matrix: [1.02, 0, 0, 1], x: [52.5], y: [90] } },
     { id: "factory", label: "FACTORY", art: "art-tile-factory",
       text: { size: 19, anchor: "middle", matrix: [1.02, 0, 0, 1], x: [52.5], y: [90] } },
@@ -261,6 +261,8 @@ body:not(.ef-out) .ef-rtile:is(:hover, :focus-visible, [data-ef-press]) .ef-rtil
   ];
 
   /* Rows sit on the R_EDGE circle by polar angle; scrolling shifts every row's angle. */
+  // Talos Terminal: tiles switched off in site/config.js are left out.
+  if ((window.TT_CONFIG || {}).freeOp === false) { const i = TILES.findIndex(function (t) { return t.id === "gift"; }); if (i >= 0) TILES.splice(i, 1); }
   const ROWS = Math.ceil(TILES.length / 2);
   const VISIBLE_ROWS = 5;
   const ROW_STEP = 15.5;              // angle between rows, deg

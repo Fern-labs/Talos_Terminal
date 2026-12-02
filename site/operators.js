@@ -291,6 +291,7 @@
 
   host.innerHTML = `<div class="os">
   <div class="os__bar">
+    <button type="button" class="os__back" id="osBack" hidden><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 1 3 7l6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Back to teams</button>
     <p class="os__kick">// OPERATORS <small>${OPS.length}</small></p>
     <input id="ttQ" class="os__q" type="search" placeholder="Search operators" aria-label="Search operators">
     <div class="os__chips" role="group" aria-label="Element">${ELEMENTS.map(e => `<button class="os__chip" data-f-el="${e}" aria-pressed="false" style="--pc:${EL[e]}"><i></i>${e}</button>`).join("")}</div>
@@ -404,6 +405,18 @@ ${b.notes.length ? `<section class="os__sec"><p class="os__h">// NOTES</p><ul cl
   });
 
   drawRoster(); drawBuild();
-  window.TT.pickOp = n => { f.q = ""; $("#ttQ").value = ""; drawRoster(); pick(n, true); };
+  // Opened from the Teams screen: show a way back to the same team. Hidden again once you leave this page.
+  const back = $("#osBack");
+  back.addEventListener("click", () => { location.hash = "teams"; });
+  addEventListener("hashchange", () => { if (location.hash !== "#operators") back.hidden = true; });
+  window.TT.pickOp = (n, opts) => {
+    f.q = ""; $("#ttQ").value = ""; drawRoster(); pick(n, true);
+    back.hidden = !(opts && opts.from === "teams");
+    // Coming from another page this view is still hidden, and hidden panels ignore scrollTop.
+    // Reset again once it's on screen so the new build starts at the top.
+    const top = () => { build.scrollTop = 0; const c = roster.querySelector(".os__card.on"); if (c) c.scrollIntoView({ block: "nearest" }); };
+    addEventListener("hashchange", () => requestAnimationFrame(top), { once: true });
+    requestAnimationFrame(() => requestAnimationFrame(top));
+  };
   window.TT.builds = BUILDS;
 })();

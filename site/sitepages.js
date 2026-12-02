@@ -17,6 +17,8 @@
   /* ---------- site changelog, newest first ---------- */
   const LOG = [
     { d: "2026-12-01", v: "Build 2026.12.01", items: [
+      "New: Tier list maker (TIER LIST tile) for operators, weapons, story, updates, or your own pictures. The Updates timeline now opens from the PATCH button.",
+      "New: Build your own teams on the Teams screen (My teams). Drag operators onto the stage or tap to add them; teams save in your browser.",
       "New: Factory guide (FACTORY tile). Pick your stage, or enter your Authority Level, to see where the story needs the factory, what unlocks, what to build and videos that help.",
       "New: Every page now uses a light theme in the style of the game's menus (grey gradient, dot grid, white cards).",
       "New: Headhunting simulator (GACHA tile) with Endfield's rates, pity and guarantees.",

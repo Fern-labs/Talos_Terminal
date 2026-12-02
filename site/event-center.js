@@ -335,6 +335,16 @@
       btn.title = label + " server · tap to switch";
       btn.setAttribute("aria-label", label + " server, switch server");
     }
+    // small captions under the readouts, so the numbers say what they are
+    const cap = (sel, text) => {
+      const c = $(sel); if (!c) return;
+      let l = c.querySelector(".ef-cur__lbl");
+      if (!l) { l = document.createElement("small"); l.className = "ef-cur__lbl"; c.appendChild(l); }
+      l.textContent = text;
+    };
+    cap(".ef-cur--a", ({ asia: "ASIA", amer: "NA", eu: "EU" }[server]) + " SERVER TIME");
+    cap(".ef-cur--b", "DAILY RESET IN");
+    cap(".ef-stamina", "SERVER DATE");
     layoutTopBar();
     put("#mClock", hh + ":" + mm); put("#mServer", label + " time"); put("#mReset", rh + "h " + pad(rm) + "m"); put("#mDate", date);
   }
