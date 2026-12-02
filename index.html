@@ -63,6 +63,15 @@ body.ef-closed .ef-stage { opacity: 0; }
   position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; z-index: 2;
   transform: scale(var(--ef-stage-scale));
 }
+/* Sharper menu: lay the stage out at the window's real size (zoom) instead of drawing it at 1920×1080 and stretching it
+   (transform). Stretched 3D layers that move with the camera were drawn blurry on big monitors. Same layout either way. */
+@supports (zoom: 1) {
+  .ef-stage { transform: none; zoom: var(--ef-stage-scale); }
+  .ef-stage:not([style*="--ef-stage-scale"]) { visibility: hidden; }   /* until it has been sized (site/config.js) */
+  /* The camera's 10% zoom too: same picture, centred the same way, but laid out at full size instead of stretched. */
+  html body .ef-scene { transform: none; zoom: var(--ef-zoom, 1); inset: auto; width: 1920px; height: 1080px;
+    left: calc(-960px * (1 - 1 / var(--ef-zoom, 1))); top: calc(-540px * (1 - 1 / var(--ef-zoom, 1))); }
+}
 
 .ef-closed-hint {
   position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 30;
@@ -146,6 +155,7 @@ body.ef-out .ef-overlay { pointer-events: none; }
   <div class="ef-post__grade"></div>
 </div>
 
+<script src="site/config.js"></script>
 <script src="components/shared-defs.js"></script>
 <script src="components/site-art.js"></script>
 <script src="components/shared-geometry.js"></script>
@@ -174,6 +184,7 @@ body.ef-out .ef-overlay { pointer-events: none; }
   <script src="site/teams.js"></script>
   <script src="site/factory.js"></script>
   <script src="site/free.js"></script>
+  <script src="site/tierlist.js"></script>
   <script src="site/planner.js"></script>
   <script src="site/gacha.js"></script>
   <script src="site/sitepages.js"></script>
