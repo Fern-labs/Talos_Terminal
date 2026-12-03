@@ -88,7 +88,7 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
 
   /* ---------- panel markup ---------- */
-  const PAGES = [["operators", "Operators"], ["banners", "Banners"], ["events", "Events"], ["community", "Community"], ["updates", "Updates"], ["streams", "Livestreams"], ["profile", "Profile"], ["credits", "About"]];
+  const PAGES = [["operators", "Operators"], ["banners", "Banners"], ["events", "Events"], ["community", "Community"], ["updates", "Updates"], ["streams", "Livestreams"], ["profile", "Profile"], ["credits", "Credits"]];
   const panel = document.createElement("div");
   panel.className = "tt"; panel.id = "tt"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-label", "Talos Terminal");
   panel.innerHTML = `
@@ -100,6 +100,7 @@
   <section class="tt__view" data-view="banners"><div id="ttHH"></div></section>
   <section class="tt__view" data-view="teams"><div id="ttTM"></div></section>
   <section class="tt__view" data-view="events"><div id="ttEC"></div></section>
+  <section class="tt__view" data-view="settings"><div id="ttSettings"></div></section>
   <section class="tt__view" data-view="tierlist"><div id="ttTier"></div></section>
   <section class="tt__view" data-view="factory"><div id="ttFactory"></div></section>
   <section class="tt__view" data-view="free"><div id="ttFree"></div></section>
@@ -130,12 +131,12 @@
   </section>
   <section class="tt__view" data-view="profile"><div id="ttProfile"></div></section>
   <section class="tt__view" data-view="credits">
-    <p class="tt__kicker">ABOUT</p><h1>About Talos Terminal</h1>
+    <p class="tt__kicker">// CREDITS & ABOUT</p><h1>Credits & about</h1>
     <div class="prose">
       <p>Talos Terminal is an unofficial fan site for Arknights: Endfield. It isn't affiliated with, endorsed by or connected to GRYPHLINE, Hypergryph or the Arknights: Endfield team. Arknights: Endfield and related names are trademarks of their owners.</p>
       <div class="ab__notice"><b>A fan-made collection</b><p>This site gathers Arknights: Endfield information from many community sources and the game's official announcements in one place, and credits them throughout. If we've missed crediting your content, or you'd like it taken off the site, please <a href="#contact">contact us</a> and it will be fixed or removed.</p></div>
       <h2>Menu credits and license</h2>
-      <p>The home menu is built on <a href="https://github.com/ccdr4gon/endfield_menu" ${EXT}>Endfield Menu</a> by ccdr4gon, a fan recreation of the game's main menu, used under the GNU General Public License v3.0 or later. This site as a whole is distributed under the same license. Its full, unminified source is served with it: see <a href="LICENSE.txt">LICENSE.txt</a> and <a href="README.md">README.md</a>, and every script under <code>components/</code> and <code>site/</code>.</p>
+      <p>The home menu is built on <a href="https://github.com/ccdr4gon/endfield_menu" ${EXT}>Endfield Menu</a> by ccdr4gon, a fan recreation of the game's main menu, used under the GNU General Public License v3.0 or later. This site as a whole is distributed under the same license. Its full, unminified source is on <a href="https://github.com/Fern-labs/Talos_Terminal" ${EXT}>GitHub</a> and is also served with the site: see <a href="LICENSE.txt">LICENSE.txt</a> and <a href="README.md">README.md</a>, and every script under <code>components/</code> and <code>site/</code>.</p>
       <p>Changes from the original:</p>
       <ul>
         <li>The upstream files traced from the game's artwork (button icons, background colour field and card contour lines) are not used. Original icons, a generated background and generated contour lines replace them.</li>
@@ -168,10 +169,10 @@
   /* ---------- routing ---------- */
   // menu action -> [page, optional anchor]
   const ROUTE = { operators: ["operators"], events: ["events"], banners: ["banners"], community: ["community"], updates: ["updates"],
-    teams: ["teams"], tierlist: ["tierlist"], factory: ["factory"], lore: ["lore"], planner: ["planner"], gacha: ["gacha"], contact: ["contact"], siteupdates: ["siteupdates"],
-    gift: ["free"], next: ["updates"], streams: ["streams"], profile: ["profile"], credits: ["credits"], source: ["credits"], news: ["events"], "topup-b": ["events"], stamina: ["events"] };
+    teams: ["teams"], tierlist: ["tierlist"], settings: ["settings"], factory: ["factory"], lore: ["lore"], planner: ["planner"], gacha: ["gacha"], contact: ["contact"], siteupdates: ["siteupdates"],
+    gift: ["free"], next: ["updates"], streams: ["streams"], profile: ["profile"], credits: ["credits"], news: ["events"], "topup-b": ["events"], stamina: ["events"] };
   const FREE_ON = (window.TT_CONFIG || {}).freeOp !== false;   // site/config.js
-  const VALID = new Set(PAGES.map(p => p[0]).concat("teams", "tierlist", "factory", "lore", "planner", "gacha", "contact", "siteupdates", FREE_ON ? "free" : []));
+  const VALID = new Set(PAGES.map(p => p[0]).concat("teams", "tierlist", "settings", "factory", "lore", "planner", "gacha", "contact", "siteupdates", FREE_ON ? "free" : []));
   if (!FREE_ON) delete ROUTE.gift;
 
   function show(page, anchor) {
@@ -195,7 +196,8 @@
   function backToMenu() { if (location.hash && location.hash !== "#home") location.hash = "home"; panel.classList.remove("on"); }
 
   // External links some menu buttons open (in a new tab, from the click that triggered them).
-  const EXTERNAL = {};
+  // Tiles that open another site in a new tab. Source = this site's code on GitHub (GPL source offer).
+  const EXTERNAL = { source: "https://github.com/Fern-labs/Talos_Terminal" };
   function openExternal(href) {
     const a = document.createElement("a");
     a.href = url(href); a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -246,7 +248,7 @@
   const M_CARDS = [["operators", "Operators", "art-card-operators", "203 36 70 70"], ["events", "Events", "art-card-events", "203 36 70 70"],
     ["banners", "Banners", "art-card-headhunt", "195 30 78 78", true], ["community", "Community", "art-card-community", "203 36 70 70"]];
   const M_TILES = [["tierlist", "Tier list"], ["factory", "Factory"], ["teams", "Teams"], ["lore", "Lore"], ["planner", "Pull planner"],
-    ["gift", "Free op"], ["gacha", "Gacha sim"], ["streams", "Streams"], ["credits", "Credits"], ["source", "Source"],
+    ["gift", "Free op"], ["gacha", "Gacha sim"], ["streams", "Streams"], ["credits", "Credits"], ["settings", "Settings"],
     ["contact", "Contact"], ["siteupdates", "Site updates"]];
   if ((window.TT_CONFIG || {}).freeOp === false) M_TILES.splice(M_TILES.findIndex(t => t[0] === "gift"), 1);
   const M_NEWS = [["VER 1.7 · World o'Shrooms is live", "#4f5a3d", "#1a2016"], ["Kay banner · ends Dec 23", "#5c5420", "#1d1a0b"],

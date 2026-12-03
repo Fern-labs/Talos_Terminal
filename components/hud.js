@@ -100,7 +100,7 @@
 
   const SYS_HTML = `
 <div class="ef-sysbtns">
-  <button class="ef-sysbtn" data-action="credits" title="About this site"><svg class="ef-icon"><use href="#ic-gear-f"></use></svg></button>
+  <button class="ef-sysbtn" data-action="settings" title="Settings"><svg class="ef-icon"><use href="#ic-gear-f"></use></svg></button>
   <button class="ef-sysbtn" data-action="contact" title="Contact me"><svg class="ef-icon"><use href="#ic-mail-f"></use></svg></button>
   <button class="ef-sysbtn" data-action="siteupdates" title="Site updates"><svg class="ef-icon"><use href="#ic-warn-f"></use></svg><i class="ef-dot"></i></button>
 </div>`;

@@ -61,6 +61,7 @@
     return rec;
   }
 
+  let mode = 10, busy = false;
   function pull(times, bonus) {
     const s = S(), b = B(), out = [];
     for (let i = 0; i < times; i++) out.push(roll(!bonus));
@@ -95,7 +96,7 @@
       ${x.group === "Live now" ? '<span class="gs__live">LIVE</span>' : ""}<b>${esc(x.feat || x.name)}</b><small>${esc(x.feat ? x.name.replace(/^What if: /, "") : "")}${x.feat ? " · " : ""}${esc(x.note)}</small></button>`).join("")}`).join("")}
   </aside>
   <div class="gs__main">
-    <div class="gs__hero" style="--pc:${o && o.e ? EL[o.e] : "#8a8d90"}">
+    <div class="gs__hero${fromPull && s.last.length ? " is-flash gs__hero--r" + Math.max(...s.last.map(r => r.rar)) : ""}" style="--pc:${o && o.e ? EL[o.e] : "#8a8d90"}">
       <b class="gs__ghost" aria-hidden="true">${esc((b.feat || "BASIC").toUpperCase())}</b>
       <p class="gs__tag">${b.feat ? (b.group === "Standard" ? "STANDARD" : "CHARTERED HEADHUNTING") : "BASIC HEADHUNTING"}</p>
       <h2>${esc(b.feat || "Basic Headhunting")}</h2>
@@ -115,8 +116,19 @@
       <p class="gs__r4"><span>4★ (91.2%)</span><b>${s.n4}</b></p>
       <div class="gs__btns">
         <button class="gs__reset" data-gs="reset">Reset</button>
-        <button data-gs="1">×1</button>
-        <button class="gs__ten" data-gs="10">×10</button>
+      </div>
+    </div>
+    <div class="gs__console">
+      <div class="gs__mode" role="radiogroup" aria-label="Pulls per lever">
+        <button role="radio" aria-checked="${mode === 1}" data-gs-mode="1"><b>×1</b><small>500 Oroberyl</small></button>
+        <button role="radio" aria-checked="${mode === 10}" data-gs-mode="10"><b>×10</b><small>5,000 Oroberyl</small></button>
+      </div>
+      <p class="gs__hint"><b>Drag the lever down</b> to start headhunting<small>or tap it · Enter / ↓ on a keyboard</small></p>
+      <div class="gs__lever" id="gsLever">
+        <span class="gs__slot" aria-hidden="true"></span>
+        <span class="gs__arrow" aria-hidden="true"></span>
+        <button class="gs__handle" id="gsHandle" aria-label="Pull the lever: headhunt ×${mode}"><i></i></button>
+        <span class="gs__caution" aria-hidden="true">CAUTION · ONE TIME ONLY</span>
       </div>
     </div>
     ${b.feat ? `<div class="gs__bonus${s.bonus === "ready" ? " is-ready" : ""}">${s.bonus === "ready" ? `<span>Free ten-pull unlocked at 30 pulls. It doesn't count towards pity.</span><button data-gs="bonus">Use free ×10</button>` : s.bonus === "used" ? "<span>Free ten-pull used.</span>" : `<span>Free ten-pull unlocks at 30 pulls (${Math.max(0, 30 - s.total)} to go).</span>`}</div>` : ""}
@@ -141,12 +153,60 @@
   host.addEventListener("click", e => {
     const bb = e.target.closest("[data-gs-b]");
     if (bb) { cur = bb.dataset.gsB; render(); return; }
+    const m = e.target.closest("[data-gs-mode]");
+    if (m) { mode = +m.dataset.gsMode; render(); return; }
+    if (e.target.closest("#gsHandle")) { if (!leverDragged) autoPull(); leverDragged = false; return; }
     const a = e.target.closest("[data-gs]");
     if (!a) return;
     const v = a.dataset.gs;
     if (v === "reset") { state[cur] = Object.assign(fresh(), { pity: startPity }); render(); }
     else if (v === "bonus") { if (S().bonus === "ready") pull(10, true); }
     else pull(+v);
+  });
+
+  /* ---------- the lever ----------
+     Drag the handle down past ~75% of the track and let go to pull (it springs back either way).
+     A tap, Enter, Space or ↓ plays the pull on its own. */
+  let leverDragged = false, ld = null;
+  const setP = p => { const l = host.querySelector("#gsLever"); if (l) l.style.setProperty("--p", Math.max(0, Math.min(1, p)).toFixed(3)); };
+  function fire() {
+    if (busy) return; busy = true;
+    const l = host.querySelector("#gsLever");
+    if (l) { l.classList.add("is-fired"); setP(1); }
+    if (navigator.vibrate) try { navigator.vibrate(20); } catch (_) { /* ignore */ }
+    setTimeout(() => { busy = false; pull(mode); }, 260);   // render() rebuilds the lever at rest
+  }
+  function autoPull() {
+    if (busy) return;
+    const l = host.querySelector("#gsLever"); if (!l) return;
+    l.classList.add("is-auto"); setP(1);
+    setTimeout(fire, 320);
+  }
+  host.addEventListener("pointerdown", e => {
+    const h = e.target.closest("#gsHandle"); if (!h || busy || e.button > 0) return;
+    const track = host.querySelector("#gsLever").getBoundingClientRect();
+    ld = { y: e.clientY, travel: track.height - h.offsetHeight, moved: false };
+    h.setPointerCapture(e.pointerId);
+    host.querySelector("#gsLever").classList.add("is-drag");
+  });
+  host.addEventListener("pointermove", e => {
+    if (!ld) return;
+    const dy = e.clientY - ld.y;
+    if (Math.abs(dy) > 4) ld.moved = true;
+    setP(dy / ld.travel);
+  });
+  const leverUp = () => {
+    if (!ld) return;
+    const l = host.querySelector("#gsLever"), p = l ? +getComputedStyle(l).getPropertyValue("--p") || 0 : 0;
+    leverDragged = ld.moved; ld = null;
+    if (l) l.classList.remove("is-drag");
+    if (p >= 0.75) fire(); else setP(0);
+  };
+  host.addEventListener("pointerup", leverUp);
+  host.addEventListener("pointercancel", leverUp);
+  host.addEventListener("keydown", e => {
+    if (!e.target.closest("#gsHandle")) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); autoPull(); }
   });
   host.addEventListener("change", e => {
     if (!e.target.hasAttribute("data-gs-start")) return;

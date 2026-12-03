@@ -17,6 +17,8 @@
   /* ---------- site changelog, newest first ---------- */
   const LOG = [
     { d: "2026-12-01", v: "Build 2026.12.01", items: [
+      "New: Settings (gear button) for your server region and the interface language: English, 日本語, 한국어, 简体中文, 繁體中文, Deutsch, Français or Español. About moved into Credits.",
+      "New: The Headhunting simulator now has a pull lever like the game. Pick ×1 or ×10, then drag the lever down (or tap it).",
       "New: Tier list maker (TIER LIST tile) for operators, weapons, story, updates, or your own pictures. The Updates timeline now opens from the PATCH button.",
       "New: Build your own teams on the Teams screen (My teams). Drag operators onto the stage or tap to add them; teams save in your browser.",
       "New: Factory guide (FACTORY tile). Pick your stage, or enter your Authority Level, to see where the story needs the factory, what unlocks, what to build and videos that help.",

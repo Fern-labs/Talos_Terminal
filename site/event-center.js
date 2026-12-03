@@ -161,6 +161,16 @@
   let selected = null, showEnded = false;
 
   function times(ev) { return { start: at(ev.s), end: at(ev.e) }; }
+  /* Re-rendering replaces the markup, which would reset the side list and the page to the top.
+     Remember where every scrolled box (and the page) was, and put them back. */
+  function keepScroll(scope, fn) {
+    const page = scope.closest(".tt__scroll");
+    const top = page ? page.scrollTop : 0;
+    const boxes = [...scope.querySelectorAll("*")].filter(el => el.scrollTop > 0).map(el => [el.className, el.scrollTop]);
+    fn();
+    boxes.forEach(([cls, y]) => { const el = cls && scope.getElementsByClassName(String(cls).split(" ")[0])[0]; if (el) el.scrollTop = y; });
+    if (page) page.scrollTop = top;
+  }
   function render() {
     const now = Date.now();
     // region-locked events (Japan collaborations and conventions) only show for the Asia server
@@ -208,13 +218,13 @@
 </section></div>`;
     applyArt(root);
   }
+  // The region switch lives in Settings now; pages just say which server's clock they use.
   function serverPicker() {
-    return `<div class="ec__server" role="group" aria-label="Server for times">${Object.keys(SERVERS).map(k =>
-      `<button data-server="${k}" aria-pressed="${k === server}">${SERVERS[k].label}</button>`).join("")}</div>`;
+    return `<p class="ec__srvnote">Times use the <b>${SERVERS[server].label}</b> server · <a href="#settings">Change in Settings</a></p>`;
   }
   root.addEventListener("click", e => {
     const it = e.target.closest(".ec__item");
-    if (it) { selected = +it.dataset.i; render(); const st = $(".ec__stage", root); if (st && matchMedia("(max-width: 900px)").matches) st.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+    if (it) { selected = +it.dataset.i; keepScroll(root, render); const st = $(".ec__stage", root); if (st) st.scrollTop = 0; return; }
     if (e.target.closest("[data-ended]")) { showEnded = !showEnded; render(); }
   });
 
@@ -268,16 +278,12 @@
     ${b.pair != null ? `<button class="hh__pill" data-hh="${b.pair}">${isOp ? "Signature weapon" : "Operator banner"} <span aria-hidden="true">›</span></button>` : ""}
     <div class="hh__srv">${serverPicker()}</div>
   </div>
-  ${isOp ? `<div class="hh__cost" aria-label="Headhunting cost">
-    <div><p><svg viewBox="0 0 40 40" aria-hidden="true">${ICON.oro}</svg>×500</p><b><i>1</i>Headhunt×1</b></div>
-    <div class="hh__cost--10"><p><svg viewBox="0 0 40 40" aria-hidden="true">${ICON.oro}</svg>×5000</p><b><i>10</i>Headhunt×10</b></div>
-  </div>` : ""}
 </section></div>`;
     applyArt(hh);
   }
   if (hh) hh.addEventListener("click", e => {
     const t = e.target.closest("[data-hh]");
-    if (t) { hhSel = +t.dataset.hh; renderBanners(); return; }
+    if (t) { hhSel = +t.dataset.hh; keepScroll(hh, renderBanners); const st = hh.querySelector(".hh__stage"); if (st) st.scrollTop = 0; return; }
     const op = e.target.closest("[data-hh-op]");
     if (op) {
       location.hash = "operators";
