@@ -345,27 +345,30 @@
       fillPortraits(build);
       return;
     }
+    // Highlights only: the top few weapons (refinements merged), the top gear set, best teammates.
+    // Everything else (scores, other sets, teams, potentials, notes) is on datafield.cc, linked below.
+    const topW = [...new Set(b.w.map(([n]) => String(n).replace(/\s+R\d+$/, "")))].slice(0, 3);
     build.innerHTML = `${head}
 ${b.role ? `<p class="os__role">${esc(b.role)}</p>` : ""}
-${b.w.length ? `<section class="os__sec"><p class="os__h">// WEAPONS <small>relative damage score</small></p>
-  <ol class="os__wl">${b.w.map(([n, pct], i) => `<li class="os__w${i === 0 ? " os__w--best" : ""}"><span class="os__wt">${i + 1}</span><b>${esc(n)}</b><span class="os__meter"><i style="--w:${Math.min(100, (+pct / 125) * 100).toFixed(1)}%"></i><em>${(+pct).toFixed(1)}%</em></span></li>`).join("")}</ol>
+${topW.length ? `<section class="os__sec"><p class="os__h">// TOP WEAPONS</p>
+  <ol class="os__wl os__wl--lite">${topW.map((n, i) => `<li class="os__w${i === 0 ? " os__w--best" : ""}"><span class="os__wt">${i + 1}</span><span class="os__wimg" data-por="art/weapons/${slug(n)}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20 15 9m2-2 3-3m-5 0 5 5M7 14l3 3M3 21l2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>${esc(n)}</b></li>`).join("")}</ol>
 </section>` : ""}
-${b.gear.length ? `<section class="os__sec"><p class="os__h">// GEAR</p>
-  ${b.gear.map(([pcs, note], i) => `<div class="os__gear"><p class="os__gn"><span>#${i + 1}</span>${esc(note)}</p>
-  <div class="os__slots">${pcs.map((p, j) => `<div class="os__slot"><small>${SLOTS[j]}</small><span>${esc(p)}</span></div>`).join("")}</div></div>`).join("")}
+${b.gear.length ? `<section class="os__sec"><p class="os__h">// RECOMMENDED GEAR <small>top set</small></p>
+  <div class="os__gear"><div class="os__slots">${b.gear[0][0].map((p, j) => `<div class="os__slot"><small>${SLOTS[j]}</small><span>${esc(p)}</span></div>`).join("")}</div></div>
 </section>` : ""}
 ${b.tal.length ? `<section class="os__sec os__pri"><p class="os__h">// SKILL PRIORITY <small>after Lv 9</small></p>
   <ol class="os__tal">${b.tal.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
 </section>` : ""}
-${b.mates.best.length + b.mates.good.length ? `<section class="os__sec"><p class="os__h">// TEAMMATES</p>
-  ${[["Best", b.mates.best], ["Good", b.mates.good]].filter(m => m[1].length).map(([l, ops]) => `<p class="os__tl">${l} options</p><div class="os__tslots os__tslots--m">${ops.map(teamSlot).join("")}</div>`).join("")}
+${b.mates.best.length ? `<section class="os__sec"><p class="os__h">// BEST TEAMMATES</p>
+  <div class="os__tslots os__tslots--m">${b.mates.best.slice(0, 3).map(teamSlot).join("")}</div>
 </section>` : ""}
-${b.teams.length ? `<section class="os__sec"><p class="os__h">// TEAMS</p>
-  ${b.teams.map(ops => `<div class="os__team"><div class="os__tslots">${ops.map(teamSlot).join("")}</div></div>`).join("")}
+${b.teams.length ? `<section class="os__sec"><p class="os__h">// SAMPLE TEAM</p>
+  <div class="os__team"><div class="os__tslots">${b.teams[0].map(teamSlot).join("")}</div></div>
 </section>` : ""}
-${b.notes.length ? `<section class="os__sec"><p class="os__h">// NOTES</p><ul class="os__notes">${b.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>` : ""}
+<a class="os__more" href="${esc(url(b.src[0][1]))}" target="_blank" ${EXT}>
+  <span><b>Full build on datafield.cc</b><small>Damage scores for every weapon, all ${b.gear.length > 1 ? b.gear.length + " gear sets" : "gear options"}, more teams, potentials and notes</small></span><i>›</i></a>
 <footer class="os__src">
-  <p>Calculated recommendations from datafield.cc, a community project; not official. Their numbers come from simulations and may contain errors. Checked ${CHECKED} (patch ${PATCH}).</p>
+  <p>Highlights from datafield.cc, a community project (not official) that calculates these from simulations. See their page for the full numbers and reasoning. Checked ${CHECKED} (patch ${PATCH}).</p>
   <ul>${b.src.map(([t, u]) => `<li><a href="${esc(url(u))}" target="_blank" ${EXT}>${esc(t)}</a></li>`).join("")}</ul>
 </footer>`;
     fillPortraits(build);
